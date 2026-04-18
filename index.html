@@ -1,0 +1,794 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Ledger — Secure</title>
+    <link
+      href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Mono:wght@400;500&family=Outfit:wght@300;400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --bg: #0d0e12;
+        --bg2: #13151c;
+        --bg3: #1a1d28;
+        --border: #ffffff12;
+        --text: #f0f0f0;
+        --text2: #8b8fa8;
+        --text3: #555870;
+        --accent: #c8f542;
+        --red: #ff6b6b;
+        --green: #4ade80;
+        --purple: #a78bfa;
+        --r2: 20px;
+        --r22: 20px;
+        --nav-h: 70px;
+      }
+
+      * {
+        box-sizing: border-box;
+        margin: 0;
+        padding: 0;
+        -webkit-tap-highlight-color: transparent;
+      }
+
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: "Outfit", sans-serif;
+        font-size: 15px;
+        line-height: 1.5;
+        min-height: 100vh;
+        overflow-x: hidden;
+      }
+
+      /* Lockscreen */
+      #lockscreen {
+        position: fixed;
+        inset: 0;
+        background: var(--bg);
+        z-index: 9999;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        padding: 20px;
+      }
+      .lock-box {
+        width: 100%;
+        max-width: 320px;
+        text-align: center;
+      }
+      .lock-box h2 {
+        font-family: "DM Serif Display", serif;
+        margin-bottom: 24px;
+        font-size: 42px;
+        color: var(--accent);
+        letter-spacing: -1px;
+      }
+      .lock-input {
+        width: 100%;
+        padding: 20px;
+        border-radius: 16px;
+        border: 1px solid var(--border);
+        background: var(--bg2);
+        color: white;
+        text-align: center;
+        font-size: 18px;
+        margin-bottom: 12px;
+        outline: none;
+        transition: 0.3s;
+      }
+      .lock-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 4px rgba(200, 245, 66, 0.1);
+      }
+
+      /* Layout Structure */
+      #appContent {
+        display: none;
+        height: 100vh;
+        flex-direction: column;
+      }
+      .shell {
+        flex: 1;
+        overflow-y: auto;
+        padding-bottom: calc(var(--nav-h) + 40px);
+        -webkit-overflow-scrolling: touch;
+      }
+      .main {
+        padding: 30px 20px;
+        width: 100%;
+        max-width: 800px;
+        margin: 0 auto;
+      }
+
+      /* Mobile Bottom Nav */
+      .nav-container {
+        background: rgba(19, 21, 28, 0.9);
+        backdrop-filter: blur(20px);
+        border-top: 1px solid var(--border);
+        position: fixed;
+        bottom: 0;
+        left: 0;
+        right: 0;
+        z-index: 1000;
+        display: grid;
+        grid-template-columns: repeat(5, 1fr);
+        height: calc(var(--nav-h) + env(safe-area-inset-bottom));
+        padding-bottom: env(safe-area-inset-bottom);
+      }
+      .nav-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 4px;
+        background: none;
+        border: none;
+        color: var(--text3);
+        font-size: 10px;
+        font-weight: 500;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .nav-item.active {
+        color: var(--accent);
+      }
+      .nav-item svg {
+        width: 22px;
+        height: 22px;
+      }
+
+      /* Cards & Components */
+      .stats-row {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 12px;
+        margin-bottom: 20px;
+      }
+      .stat-card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--r2);
+        padding: 18px;
+      }
+      .stat-card.full {
+        grid-column: span 2;
+      }
+      .stat-label {
+        font-size: 10px;
+        color: var(--text3);
+        text-transform: uppercase;
+        margin-bottom: 6px;
+        letter-spacing: 1px;
+        font-weight: 700;
+      }
+      .stat-val {
+        font-family: "DM Mono", monospace;
+        font-size: 20px;
+        font-weight: 500;
+      }
+
+      .card {
+        background: var(--bg2);
+        border: 1px solid var(--border);
+        border-radius: var(--r2);
+        padding: 20px;
+        margin-bottom: 20px;
+      }
+      .section-title {
+        font-size: 11px;
+        color: var(--text3);
+        text-transform: uppercase;
+        margin-bottom: 18px;
+        letter-spacing: 1.5px;
+        font-weight: 800;
+      }
+
+      /* UI Elements */
+      input,
+      select,
+      textarea {
+        width: 100%;
+        padding: 14px;
+        background: var(--bg3);
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        color: white;
+        margin-bottom: 12px;
+        font-size: 16px;
+        outline: none;
+      }
+      .btn-primary {
+        width: 100%;
+        background: var(--accent);
+        color: black;
+        padding: 16px;
+        border: none;
+        border-radius: 14px;
+        font-weight: 700;
+        font-size: 15px;
+        cursor: pointer;
+        transition: 0.2s;
+      }
+      .btn-primary:active {
+        transform: scale(0.98);
+      }
+
+      .tx-row {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 14px 0;
+        border-bottom: 1px solid var(--border);
+      }
+      .tx-icon {
+        width: 40px;
+        height: 40px;
+        background: var(--bg3);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 12px;
+        font-size: 18px;
+      }
+      .tx-info {
+        flex: 1;
+      }
+      .tx-name {
+        font-size: 14px;
+        font-weight: 500;
+      }
+      .tx-amt {
+        font-family: "DM Mono", monospace;
+        font-size: 14px;
+        font-weight: 600;
+      }
+
+      .toast {
+        position: fixed;
+        top: 20px;
+        left: 50%;
+        transform: translateX(-50%) translateY(-100px);
+        background: var(--accent);
+        color: #000;
+        padding: 12px 24px;
+        border-radius: 50px;
+        font-size: 14px;
+        font-weight: 700;
+        z-index: 10000;
+        transition: 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      }
+      .toast.show {
+        transform: translateX(-50%) translateY(0);
+      }
+
+      /* PC View Overrides */
+      @media (min-width: 900px) {
+        .nav-container {
+          top: 0;
+          left: 0;
+          width: 280px;
+          height: 100vh;
+          grid-template-columns: 1fr;
+          grid-template-rows: repeat(5, auto);
+          justify-content: start;
+          padding: 60px 24px;
+          border-right: 1px solid var(--border);
+          border-top: none;
+          background: var(--bg2);
+        }
+        .nav-item {
+          flex-direction: row;
+          padding: 16px 20px;
+          font-size: 15px;
+          gap: 15px;
+          border-radius: 14px;
+          justify-content: flex-start;
+        }
+        .nav-item.active {
+          background: #c8f54215;
+        }
+        .nav-item span {
+          display: inline;
+        }
+        .shell {
+          padding-left: 280px;
+          padding-bottom: 40px;
+        }
+        .main {
+          max-width: 900px;
+          padding: 60px;
+        }
+        .two-col {
+          display: grid;
+          grid-template-columns: 1fr 1fr;
+          gap: 24px;
+        }
+        .stat-card.full {
+          grid-column: span 1;
+        }
+        .stats-row {
+          grid-template-columns: repeat(3, 1fr);
+          gap: 20px;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <div id="lockscreen">
+      <div class="lock-box">
+        <h2>Ledger</h2>
+        <input
+          type="password"
+          id="passInput"
+          class="lock-input"
+          placeholder="••••••••"
+          autofocus
+        />
+        <button class="btn-primary" onclick="checkPass()">Unlock Ledger</button>
+        <p
+          id="lockError"
+          style="
+            color: var(--red);
+            font-size: 13px;
+            margin-top: 15px;
+            display: none;
+          "
+        >
+          Invalid Access Key
+        </p>
+      </div>
+    </div>
+
+    <div id="appContent">
+      <div class="shell">
+        <main class="main" id="main"></main>
+      </div>
+
+      <nav class="nav-container">
+        <button class="nav-item active" onclick="goTo('overview')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <path
+              d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"
+            ></path></svg
+          ><span>Home</span>
+        </button>
+        <button class="nav-item" onclick="goTo('transactions')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <line x1="12" y1="1" x2="12" y2="23"></line>
+            <path
+              d="M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"
+            ></path></svg
+          ><span>Logs</span>
+        </button>
+        <button class="nav-item" onclick="goTo('budget')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <circle cx="12" cy="12" r="10"></circle>
+            <line x1="8" y1="8" x2="16" y2="16"></line>
+            <line x1="16" y1="8" x2="8" y2="16"></line></svg
+          ><span>Limits</span>
+        </button>
+        <button class="nav-item" onclick="goTo('analytics')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line></svg
+          ><span>Data</span>
+        </button>
+        <button class="nav-item" onclick="goTo('journal')">
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            stroke-width="2.5"
+          >
+            <path d="M11 4H4v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-5"></path>
+            <path
+              d="M18.5 2.5a2.121 2.121 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"
+            ></path></svg
+          ><span>Journal</span>
+        </button>
+      </nav>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+      function checkPass() {
+        if (document.getElementById("passInput").value === "nasifuad#123") {
+          document.getElementById("lockscreen").style.display = "none";
+          document.getElementById("appContent").style.display = "flex";
+          render();
+        } else {
+          document.getElementById("lockError").style.display = "block";
+        }
+      }
+
+      const STORE_KEY = "ledger_data_v2";
+      let data = { transactions: [], budgets: [], journals: [], nextId: 1 };
+      let currentPage = "overview";
+      let txType = "expense";
+
+      const catIcons = {
+        Food: "🍔",
+        Transport: "🚌",
+        Shopping: "🛍️",
+        Health: "💊",
+        Entertainment: "🎮",
+        Bills: "🧾",
+        Salary: "💼",
+        Freelance: "💻",
+        Other: "📦",
+      };
+      const catAccent = {
+        Food: "#4ade80",
+        Transport: "#60a5fa",
+        Shopping: "#a78bfa",
+        Health: "#fb923c",
+        Entertainment: "#f472b6",
+        Bills: "#fbbf24",
+        Salary: "#4ade80",
+        Freelance: "#34d399",
+        Other: "#94a3b8",
+      };
+      const moodMeta = {
+        great: { emoji: "😊", val: 4 },
+        okay: { emoji: "😐", val: 3 },
+        stressed: { emoji: "😟", val: 2 },
+        bad: { emoji: "😔", val: 1 },
+      };
+
+      function save() {
+        localStorage.setItem(STORE_KEY, JSON.stringify(data));
+      }
+      function load() {
+        const raw = localStorage.getItem(STORE_KEY);
+        if (raw) data = JSON.parse(raw);
+      }
+      function fmt(n) {
+        return (
+          "$" +
+          Math.abs(n).toLocaleString(undefined, { minimumFractionDigits: 2 })
+        );
+      }
+      function toast(msg) {
+        const t = document.getElementById("toast");
+        t.textContent = msg;
+        t.classList.add("show");
+        setTimeout(() => t.classList.remove("show"), 2000);
+      }
+      function getSum(type) {
+        return data.transactions
+          .filter((t) => t.type === type)
+          .reduce((s, t) => s + t.amount, 0);
+      }
+
+      function goTo(page) {
+        currentPage = page;
+        document.querySelectorAll(".nav-item").forEach((btn) => {
+          const pageName = btn.querySelector("span").innerText.toLowerCase();
+          const map = {
+            home: "overview",
+            logs: "transactions",
+            limits: "budget",
+            data: "analytics",
+            journal: "journal",
+          };
+          btn.classList.toggle("active", map[pageName] === page);
+        });
+        render();
+      }
+
+      function render() {
+        const m = document.getElementById("main");
+        const bal = getSum("income") - getSum("expense");
+
+        if (currentPage === "overview") {
+          m.innerHTML = `
+                <h1 style="font-family:'DM Serif Display'; font-size:36px; margin-bottom:24px;">Dashboard</h1>
+                <div class="stats-row">
+                    <div class="stat-card"><div class="stat-label">Income</div><div class="stat-val" style="color:var(--green)">${fmt(getSum("income"))}</div></div>
+                    <div class="stat-card"><div class="stat-label">Expenses</div><div class="stat-val" style="color:var(--red)">${fmt(getSum("expense"))}</div></div>
+                    <div class="stat-card full"><div class="stat-label">Net Balance</div><div class="stat-val" style="color:var(--accent); font-size:24px;">${fmt(bal)}</div></div>
+                </div>
+                <div class="two-col">
+                    <div class="card">
+                        <div class="section-title">Recent Activity</div>
+                        ${
+                          data.transactions.length
+                            ? data.transactions
+                                .slice(-5)
+                                .reverse()
+                                .map(
+                                  (t) => `
+                            <div class="tx-row">
+                                <div class="tx-icon">${catIcons[t.cat] || "📦"}</div>
+                                <div class="tx-info"><div class="tx-name">${t.desc}</div><small style="color:var(--text3)">${t.cat}</small></div>
+                                <div class="tx-amt" style="color:${t.type === "income" ? "var(--green)" : "var(--red)"}">${fmt(t.amount)}</div>
+                            </div>
+                        `,
+                                )
+                                .join("")
+                            : '<p style="color:var(--text3); font-size:13px;">No history yet.</p>'
+                        }
+                    </div>
+                    <div class="card">
+                        <div class="section-title">Quick Glance</div>
+                        <div style="font-size: 14px; color: var(--text2)">
+                            Savings Rate: <span style="color:var(--accent)">${getSum("income") > 0 ? Math.round((bal / getSum("income")) * 100) : 0}%</span>
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        if (currentPage === "transactions") {
+          m.innerHTML = `
+                <div class="two-col">
+                    <div class="card">
+                        <div class="section-title">New Entry</div>
+                        <div style="display:flex; gap:8px; margin-bottom:15px;">
+                            <button class="btn-primary" style="background:${txType === "expense" ? "var(--red)" : "var(--bg3)"}; color:${txType === "expense" ? "black" : "white"}" onclick="txType='expense';render()">Expense</button>
+                            <button class="btn-primary" style="background:${txType === "income" ? "var(--green)" : "var(--bg3)"}; color:${txType === "income" ? "black" : "white"}" onclick="txType='income';render()">Income</button>
+                        </div>
+                        <input type="text" id="t-desc" placeholder="Label/Description">
+                        <input type="number" id="t-amt" placeholder="0.00" inputmode="decimal">
+                        <select id="t-cat">${Object.keys(catIcons)
+                          .map((c) => `<option>${c}</option>`)
+                          .join("")}</select>
+                        <button class="btn-primary" onclick="addTx()">Add to Ledger</button>
+                    </div>
+                    <div class="card">
+                        <div class="section-title">History</div>
+                        <div style="max-height: 450px; overflow-y: auto;">
+                            ${data.transactions
+                              .slice()
+                              .reverse()
+                              .map(
+                                (t) => `
+                                <div class="tx-row">
+                                    <div class="tx-info"><div class="tx-name">${t.desc}</div><small style="color:var(--text3)">${t.cat}</small></div>
+                                    <div class="tx-amt" style="color:${t.type === "income" ? "var(--green)" : "var(--red)"}">${fmt(t.amount)}</div>
+                                    <button onclick="delTx(${t.id})" style="background:none; border:none; color:var(--text3); padding-left:10px;">✕</button>
+                                </div>
+                            `,
+                              )
+                              .join("")}
+                        </div>
+                    </div>
+                </div>`;
+        }
+
+        if (currentPage === "analytics") {
+          m.innerHTML = `
+                <div class="two-col">
+                    <div class="card"><div class="section-title">Expenses by Category</div><div style="height:250px;"><canvas id="c1"></canvas></div></div>
+                    <div class="card"><div class="section-title">Mood Trend</div><div style="height:250px;"><canvas id="c2"></canvas></div></div>
+                </div>`;
+          setTimeout(renderCharts, 50);
+        }
+
+        if (currentPage === "budget") {
+          m.innerHTML = `
+                <div class="two-col">
+                    <div class="card">
+                        <div class="section-title">Set Cap</div>
+                        <select id="b-cat">${Object.keys(catIcons)
+                          .map((c) => `<option>${c}</option>`)
+                          .join("")}</select>
+                        <input type="number" id="b-limit" placeholder="Limit Amount" inputmode="decimal">
+                        <button class="btn-primary" onclick="addB()">Update Budget</button>
+                    </div>
+                    <div class="card">
+                        <div class="section-title">Status</div>
+                        ${data.budgets
+                          .map((b) => {
+                            const spent = data.transactions
+                              .filter(
+                                (t) => t.type === "expense" && t.cat === b.cat,
+                              )
+                              .reduce((s, t) => s + t.amount, 0);
+                            const pct = Math.min((spent / b.limit) * 100, 100);
+                            return `<div style="margin-bottom:20px;">
+                                <div style="display:flex; justify-content:space-between; font-size:12px; margin-bottom:8px">
+                                    <span>${catIcons[b.cat]} ${b.cat}</span>
+                                    <span style="font-family:DM Mono">${fmt(spent)} / ${fmt(b.limit)}</span>
+                                </div>
+                                <div style="height:6px; background:var(--bg3); border-radius:10px; overflow:hidden;">
+                                    <div style="width:${pct}%; height:100%; background:${pct > 90 ? "var(--red)" : "var(--accent)"}; transition:0.5s"></div>
+                                </div>
+                            </div>`;
+                          })
+                          .join("")}
+                    </div>
+                </div>`;
+        }
+
+        if (currentPage === "journal") {
+          m.innerHTML = `
+                <div class="two-col">
+                    <div class="card">
+                        <div class="section-title">Note Entry</div>
+                        <textarea id="j-text" placeholder="How was your day?" rows="4"></textarea>
+                        <select id="j-mood">
+                            <option value="great">Feeling Great 😊</option>
+                            <option value="okay">Just Okay 😐</option>
+                            <option value="stressed">Feeling Stressed 😟</option>
+                            <option value="bad">A Bit Down 😔</option>
+                        </select>
+                        <button class="btn-primary" onclick="addJ()">Log Journal</button>
+                    </div>
+                    <div class="card" style="max-height: 500px; overflow-y: auto;">
+                        <div class="section-title">History</div>
+                        ${data.journals
+                          .slice()
+                          .reverse()
+                          .map(
+                            (j) => `
+                            <div style="margin-bottom:18px; padding-bottom:15px; border-bottom:1px solid var(--border)">
+                                <div style="display:flex; justify-content:space-between; margin-bottom:6px;">
+                                    <small style="color:var(--text3)">${j.date}</small>
+                                    <span>${moodMeta[j.mood].emoji}</span>
+                                </div>
+                                <p style="font-size:14px; color:var(--text2); line-height:1.6">${j.text}</p>
+                            </div>
+                        `,
+                          )
+                          .join("")}
+                    </div>
+                </div>`;
+        }
+      }
+
+      function addTx() {
+        const d = document.getElementById("t-desc").value;
+        const a = parseFloat(document.getElementById("t-amt").value);
+        const c = document.getElementById("t-cat").value;
+        if (!d || isNaN(a)) return toast("Enter valid details");
+        data.transactions.push({
+          id: data.nextId++,
+          type: txType,
+          desc: d,
+          amount: a,
+          cat: c,
+          date: new Date().toLocaleDateString(),
+        });
+        save();
+        toast("Success");
+        render();
+      }
+      function delTx(id) {
+        data.transactions = data.transactions.filter((t) => t.id !== id);
+        save();
+        render();
+      }
+      function addB() {
+        const c = document.getElementById("b-cat").value;
+        const l = parseFloat(document.getElementById("b-limit").value);
+        if (isNaN(l)) return;
+        data.budgets = data.budgets.filter((b) => b.cat !== c);
+        data.budgets.push({ cat: c, limit: l });
+        save();
+        toast("Budget Saved");
+        render();
+      }
+      function addJ() {
+        const t = document.getElementById("j-text").value;
+        const m = document.getElementById("j-mood").value;
+        if (!t) return;
+        data.journals.push({
+          text: t,
+          mood: m,
+          date: new Date().toLocaleDateString(),
+        });
+        save();
+        toast("Journal Saved");
+        render();
+      }
+
+      function renderCharts() {
+        const exData = {};
+        data.transactions
+          .filter((t) => t.type === "expense")
+          .forEach((t) => (exData[t.cat] = (exData[t.cat] || 0) + t.amount));
+        if (Object.keys(exData).length) {
+          new Chart(document.getElementById("c1"), {
+            type: "doughnut",
+            data: {
+              labels: Object.keys(exData),
+              datasets: [
+                {
+                  data: Object.values(exData),
+                  backgroundColor: Object.keys(exData).map((k) => catAccent[k]),
+                  borderWidth: 0,
+                },
+              ],
+            },
+            options: {
+              maintainAspectRatio: false,
+              plugins: {
+                legend: {
+                  position: "bottom",
+                  labels: {
+                    color: "#8b8fa8",
+                    boxWidth: 10,
+                    font: { size: 11 },
+                  },
+                },
+              },
+              cutout: "75%",
+            },
+          });
+        }
+        const last7 = [...Array(7)].map((_, i) => {
+          const d = new Date();
+          d.setDate(d.getDate() - (6 - i));
+          return d.toLocaleDateString();
+        });
+        const mData = last7.map((d) => {
+          const js = data.journals.filter((j) => j.date === d);
+          return js.length
+            ? js.reduce((a, b) => a + moodMeta[b.mood].val, 0) / js.length
+            : null;
+        });
+        new Chart(document.getElementById("c2"), {
+          type: "line",
+          data: {
+            labels: last7.map((d) => d.split("/")[0] + "/" + d.split("/")[1]),
+            datasets: [
+              {
+                data: mData,
+                borderColor: "#c8f542",
+                tension: 0.4,
+                borderCapStyle: "round",
+                spanGaps: true,
+              },
+            ],
+          },
+          options: {
+            maintainAspectRatio: false,
+            scales: {
+              y: { display: false, min: 0, max: 5 },
+              x: {
+                grid: { display: false },
+                ticks: { color: "#555", font: { size: 10 } },
+              },
+            },
+            plugins: { legend: { display: false } },
+          },
+        });
+      }
+
+      load();
+      document.getElementById("passInput").addEventListener("keypress", (e) => {
+        if (e.key === "Enter") checkPass();
+      });
+    </script>
+  </body>
+</html>
